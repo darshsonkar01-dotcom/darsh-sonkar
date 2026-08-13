@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.pixelchat.app" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+  <name>PixelChat RPG</name>
+  <description>An immersive retro RPG-themed chat application wrapped as an Android app.</description>
+  <author email="you@example.com" href="http://example.com">Your Name</author>
+  <content src="index.html" />
+  <access origin="*" />
+  <allow-intent href="http://*/*" />
+  <allow-intent href="https://*/*" />
+  <platform name="android">
+    <allow-intent href="market:*" />
+  </platform>
+</widget>

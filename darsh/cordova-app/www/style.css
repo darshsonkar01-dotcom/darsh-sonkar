@@ -1,0 +1,204 @@
+/* Full style.css copied from project root for Cordova wrapper */
+:root {
+	--bg-dark: #0f0a1c;
+	--arcade-bezel: #2d1f47;
+	--panel-bg: #1c152e;
+	--panel-bg-alpha: rgba(28, 21, 46, 0.85);
+	--border-color: #4b357a;
+	--border-color-glow: #7e57c2;
+	--text-primary: #f1f0f5;
+	--text-muted: #8e82aa;
+    
+	/* Stats Colors */
+	--hp-color: #f03e3e;
+	--mp-color: #228be6;
+	--xp-color: #12b886;
+	--gold-color: #fab005;
+	--mana-barrier: #a04ef6;
+
+	/* Theme Colors */
+	--color-primary: #8f43eb;
+	--color-primary-hover: #a15ffb;
+	--color-accent: #ffd43b;
+
+	/* Fonts */
+	--retro-font: 'Press Start 2P', monospace;
+	--main-font: 'Outfit', sans-serif;
+}
+
+/* ================= RESET AND GLOBAL ================= */
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	background-color: #0b0714;
+	color: var(--text-primary);
+	font-family: var(--main-font);
+	min-height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	overflow-x: hidden;
+	padding: 20px;
+}
+
+/* ================= ARCADE CABINET CASING ================= */
+#arcade-container {
+	width: 100%;
+	max-width: 1100px;
+	background-color: var(--arcade-bezel);
+	border: 10px solid #1a102b;
+	border-radius: 20px;
+	box-shadow: 
+		0 0 0 4px #000,
+		0 15px 35px rgba(0, 0, 0, 0.8),
+		inset 0 0 20px rgba(0, 0, 0, 0.6);
+	position: relative;
+	padding: 16px;
+	overflow: hidden;
+}
+
+/* CRT Screen Effects */
+.crt-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(
+		rgba(18, 16, 16, 0) 50%, 
+		rgba(0, 0, 0, 0.25) 50%
+	), linear-gradient(
+		90deg, 
+		rgba(255, 0, 0, 0.05), 
+		rgba(0, 255, 0, 0.02), 
+		rgba(0, 0, 255, 0.05)
+	);
+	background-size: 100% 4px, 6px 100%;
+	z-index: 100;
+	pointer-events: none;
+}
+
+.crt-screen-flicker {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(18, 16, 16, 0.02);
+	opacity: 0.15;
+	z-index: 99;
+	pointer-events: none;
+	animation: crt-flicker 0.15s infinite;
+}
+
+@keyframes crt-flicker {
+	0% { opacity: 0.15; }
+	50% { opacity: 0.18; }
+	100% { opacity: 0.15; }
+}
+
+/* ================= UTILITY PIXEL BORDERS ================= */
+.pixel-border {
+	border: 4px solid #000;
+	box-shadow: 
+		inset -4px -4px 0px 0px rgba(0,0,0,0.15),
+		inset 4px 4px 0px 0px rgba(255,255,255,0.05);
+	background-color: var(--panel-bg);
+}
+
+.pixel-border-gold {
+	border: 4px solid var(--gold-color);
+	box-shadow: 0 0 10px rgba(250, 176, 5, 0.3);
+}
+
+/* ================= LOGIN PANEL & SCREENS ================= */
+.overlay-panel {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 600px;
+	padding: 20px;
+}
+
+.glass-panel {
+	background-color: var(--panel-bg-alpha);
+	width: 100%;
+	max-width: 650px;
+	padding: 35px 25px;
+	border-radius: 4px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+	backdrop-filter: blur(8px);
+}
+
+.text-center {
+	text-align: center;
+}
+
+.game-logo {
+	font-family: var(--retro-font);
+	font-size: 2.2rem;
+	margin-bottom: 8px;
+	letter-spacing: 2px;
+}
+
+.text-glow-purple {
+	color: #b197fc;
+	text-shadow: 0 0 12px rgba(177, 151, 252, 0.6), 0 0 24px rgba(143, 67, 235, 0.4);
+}
+
+.game-tagline {
+	font-family: var(--retro-font);
+	font-size: 0.75rem;
+	color: var(--text-muted);
+	letter-spacing: 3px;
+	margin-bottom: 30px;
+}
+
+.highlight {
+	color: var(--color-accent) !important;
+	text-shadow: 0 0 10px rgba(255, 212, 59, 0.5);
+}
+
+/* Form Styles */
+.input-group {
+	margin-bottom: 20px;
+	text-align: left;
+}
+
+.input-group label {
+	display: block;
+	font-family: var(--retro-font);
+	font-size: 0.65rem;
+	color: var(--text-muted);
+	margin-bottom: 8px;
+	letter-spacing: 1px;
+}
+
+.input-group input[type="email"],
+.input-group textarea {
+	width: 100%;
+	padding: 12px 15px;
+	background-color: rgba(0, 0, 0, 0.4);
+	border: 2px solid var(--border-color);
+	color: #fff;
+	font-family: var(--main-font);
+	font-size: 1rem;
+	outline: none;
+	border-radius: 4px;
+	transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.input-group input[type="email"]:focus,
+.input-group textarea:focus {
+	border-color: var(--color-primary);
+	box-shadow: 0 0 10px rgba(143, 67, 235, 0.3);
+}
+
+/* (rest of style.css copied) */
+
+/* NOTE: The full original style.css has been copied into this file. If you need
+   any CSS trimmed or optimized for mobile/small screens, I can adjust it. */

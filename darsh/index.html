@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="m-m3NSJj7ipQxLMr0dKCROIyf9HcK7ijEb1En8XI14k" />
+    <title>PixelChat RPG - Talk to Your Friends in Co-Op!</title>
+    <meta name="description" content="An immersive retro RPG-themed chat application. Log in with your email, select your class, and chat with your friends in real-time!">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Retro Arcade/Console Wrapper -->
+    <div id="arcade-container">
+        <!-- CRT Screen Scanline Overlay for retro vibe -->
+        <div class="crt-overlay"></div>
+        <div class="crt-screen-flicker"></div>
+        
+        <!-- ================= LOGIN / SCREEN SELECTOR ================= -->
+        <div id="login-screen" class="overlay-panel">
+            <div class="glass-panel pixel-border text-center">
+                <h1 class="game-logo text-glow-purple">PIXEL<span class="highlight">CHAT</span> RPG</h1>
+                <p class="game-tagline">CO-OP MESSENGER ADVENTURE</p>
+
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="user-email">YOUR EMAIL (PLAYER 1)</label>
+                        <input type="email" id="user-email" required placeholder="hero@example.com" autocomplete="off">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="friend-email">FRIEND'S EMAIL (PLAYER 2)</label>
+                        <input type="email" id="friend-email" required placeholder="companion@example.com" autocomplete="off">
+                    </div>
+
+                    <div class="class-selection-container">
+                        <h3>CHOOSE YOUR CLASS</h3>
+                        <div class="class-grid">
+                            <label class="class-card selected" data-class="Warrior">
+                                <input type="radio" name="player-class" value="Warrior" checked>
+                                <span class="class-icon">🛡️</span>
+                                <span class="class-name">WARRIOR</span>
+                                <span class="class-desc">High Health. Spell Shield ability.</span>
+                            </label>
+                            <label class="class-card" data-class="Mage">
+                                <input type="radio" name="player-class" value="Mage">
+                                <span class="class-icon">✨</span>
+                                <span class="class-name">MAGE</span>
+                                <span class="class-desc">High Mana. Casts elemental spells.</span>
+                            </label>
+                            <label class="class-card" data-class="Rogue">
+                                <input type="radio" name="player-class" value="Rogue">
+                                <span class="class-icon">🗡️</span>
+                                <span class="class-name">ROGUE</span>
+                                <span class="class-desc">Fast Leveling. Critical hit rate.</span>
+                            </label>
+                            <label class="class-card" data-class="Cleric">
+                                <input type="radio" name="player-class" value="Cleric">
+                                <span class="class-icon">🧪</span>
+                                <span class="class-name">CLERIC</span>
+                                <span class="class-desc">Gold Bonus. Healing items are stronger.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="color-selection">
+                        <h3>CHOOSE ARMOR COLOR</h3>
+                        <div class="color-options">
+                            <span class="color-swatch selected" data-color="#e03131" style="background-color: #e03131;"></span>
+                            <span class="color-swatch" data-color="#1971c2" style="background-color: #1971c2;"></span>
+                            <span class="color-swatch" data-color="#0ca678" style="background-color: #0ca678;"></span>
+                            <span class="color-swatch" data-color="#f59f00" style="background-color: #f59f00;"></span>
+                            <span class="color-swatch" data-color="#9c36b5" style="background-color: #9c36b5;"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="enter-btn" class="btn btn-primary btn-large">ENTER TAVERN</button>
+                </form>
+                
+                <p class="login-instruction-hint">💡 Run this app in two tabs side-by-side to chat with yourself as a companion!</p>
+            </div>
+        </div>
+
+        <!-- ================= MAIN APP / GAME INTERFACE ================= -->
+        <div id="game-app" class="hidden">
+            <!-- HEADER PANEL -->
+            <header class="app-header">
+                <div class="logo-area">
+                    <span class="logo-emoji">⚔️</span>
+                    <span class="logo-text">PIXELCHAT</span>
+                </div>
+                <div class="connection-status connected" id="connection-indicator">
+                    <span class="status-dot"></span>
+                    <span id="connection-text">WAITING FOR COMPANION...</span>
+                </div>
+                <div class="header-actions">
+                    <button id="help-btn" class="btn-icon" title="How to Play">❔</button>
+                    <button id="config-btn" class="btn-icon" title="Firebase Settings">⚙️</button>
+                </div>
+            </header>
+
+            <!-- MAIN GRID LAYOUT -->
+            <div class="game-grid">
+                
+                <!-- LEFT COLUMN: STATS AND INVENTORY -->
+                <aside class="sidebar-left">
+                    <!-- PLAYER 1 (SELF) CARD -->
+                    <div class="card self-card pixel-border">
+                        <div class="card-header self-header">
+                            <div class="header-avatar" id="my-header-avatar">🤖</div>
+                            <div>
+                                <h2 id="my-name">PLAYER 1</h2>
+                                <span class="badge" id="my-class-badge">WARRIOR</span>
+                            </div>
+                        </div>
+                        <div class="stats-panel">
+                            <!-- HP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">HP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill hp-bar" id="my-hp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="my-hp-text">100/100</span>
+                                </div>
+                            </div>
+                            <!-- MP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">MP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill mp-bar" id="my-mp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="my-mp-text">50/50</span>
+                                </div>
+                            </div>
+                            <!-- XP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">LVL <strong id="my-level">1</strong></span>
+                                <div class="bar-container">
+                                    <div class="bar-fill xp-bar" id="my-xp-fill" style="width: 0%;"></div>
+                                    <span class="bar-text" id="my-xp-text">0%</span>
+                                </div>
+                            </div>
+                            <div class="gold-indicator">
+                                <span class="gold-icon">🪙</span>
+                                <span id="my-gold">0 GP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INVENTORY PANEL -->
+                    <div class="card inventory-card pixel-border">
+                        <h3>YOUR POCKETS</h3>
+                        <div class="inventory-grid" id="inventory-list">
+                            <!-- Populated dynamically:
+                            <button class="inventory-item">
+                                <span class="item-emoji">🔥</span>
+                                <span class="item-count">x2</span>
+                            </button>
+                            -->
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MIDDLE COLUMN: RPG SCREEN & CHAT BOX -->
+                <main class="viewport-area">
+                    <!-- TOP SCREEN: THE RPG SCREEN -->
+                    <div class="rpg-screen-container pixel-border">
+                        <!-- Canvas for RPG World (Tavern / Glade) -->
+                        <canvas id="rpg-canvas" width="600" height="280"></canvas>
+                        
+                        <!-- Floating Damage Numbers / Level Up alerts will render here -->
+                        <div id="canvas-overlay-container"></div>
+                    </div>
+
+                    <!-- BOTTOM SCREEN: THE DIALOGUE / CHAT BOX -->
+                    <div class="chat-system-container pixel-border">
+                        <div id="chat-messages" class="chat-logs">
+                            <!-- System and Chat Messages render here in JRPG styling -->
+                            <div class="system-message">** Welcome to PixelChat Tavern! Waiting for Player 2 to join... **</div>
+                        </div>
+                        
+                        <!-- Chat Input Box -->
+                        <div class="chat-input-row">
+                            <div class="prompt-arrow">▶</div>
+                            <input type="text" id="chat-input" placeholder="Type a message to talk (and earn XP!)..." autocomplete="off" maxlength="250">
+                            <button id="send-chat-btn" class="btn btn-primary">SEND</button>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- RIGHT COLUMN: COMPANION & QUEST BOARD -->
+                <aside class="sidebar-right">
+                    <!-- PLAYER 2 (FRIEND) CARD -->
+                    <div class="card friend-card pixel-border" id="friend-card">
+                        <div class="card-header friend-header">
+                            <div class="header-avatar" id="friend-header-avatar">❓</div>
+                            <div>
+                                <h2 id="friend-name">WAITING...</h2>
+                                <span class="badge" id="friend-class-badge">OFFLINE</span>
+                            </div>
+                        </div>
+                        <div class="stats-panel" id="friend-stats-panel" style="opacity: 0.5;">
+                            <!-- HP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">HP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill hp-bar" id="friend-hp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="friend-hp-text">100/100</span>
+                                </div>
+                            </div>
+                            <!-- MP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">MP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill mp-bar" id="friend-mp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="friend-mp-text">50/50</span>
+                                </div>
+                            </div>
+                            <!-- XP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">LVL <strong id="friend-level">1</strong></span>
+                                <div class="bar-container">
+                                    <div class="bar-fill xp-bar" id="friend-xp-fill" style="width: 0%;"></div>
+                                    <span class="bar-text" id="friend-xp-text">0%</span>
+                                </div>
+                            </div>
+                            <div class="gold-indicator">
+                                <span class="gold-icon">🪙</span>
+                                <span id="friend-gold">0 GP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAVERN SHOP (SPEND YOUR GOLD) -->
+                    <div class="card shop-card pixel-border">
+                        <h3>TAVERN MERCHANT</h3>
+                        <div class="shop-list">
+                            <div class="shop-item" data-item="fireball">
+                                <div class="shop-item-details">
+                                    <span class="shop-item-icon">🔥</span>
+                                    <div>
+                                        <div class="shop-item-name">Fireball Scroll</div>
+                                        <div class="shop-item-desc">Shoot fireball at friend. (Deals 15 dmg)</div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-buy" id="buy-fireball" data-cost="50">
+                                    <span>50🪙</span>
+                                </button>
+                            </div>
+                            <div class="shop-item" data-item="heal">
+                                <div class="shop-item-details">
+                                    <span class="shop-item-icon">💖</span>
+                                    <div>
+                                        <div class="shop-item-name">Heal Scroll</div>
+                                        <div class="shop-item-desc">Heals friend's HP. (Restores 20 HP)</div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-buy" id="buy-heal" data-cost="40">
+                                    <span>40🪙</span>
+                                </button>
+                            </div>
+                            <div class="shop-item" data-item="confetti">
+                                <div class="shop-item-details">
+                                    <span class="shop-item-icon">🎉</span>
+                                    <div>
+                                        <div class="shop-item-name">Party Popper</div>
+                                        <div class="shop-item-desc">Confetti explosion on friend's screen.</div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-buy" id="buy-confetti" data-cost="20">
+                                    <span>20🪙</span>
+                                </button>
+                            </div>
+                            <div class="shop-item" data-item="shield">
+                                <div class="shop-item-details">
+                                    <span class="shop-item-icon">🛡️</span>
+                                    <div>
+                                        <div class="shop-item-name">Mana Barrier</div>
+                                        <div class="shop-item-desc">Blocks the next incoming spell.</div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-buy" id="buy-shield" data-cost="60">
+                                    <span>60🪙</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAVERN TRIAL PANEL -->
+                    <div class="card trial-card pixel-border">
+                        <h3>TAVERN TRIAL</h3>
+                        <div class="trial-info">
+                            <div class="trial-stage">Stage <span id="trial-stage">1</span></div>
+                            <div class="trial-enemy" id="trial-enemy-name">Goblin Guard</div>
+                            <div class="trial-desc" id="trial-enemy-desc">Defeat the sneaky tavern thief.</div>
+                        </div>
+                        <div class="trial-stats">
+                            <div class="trial-stat-row">
+                                <span>Enemy HP</span>
+                                <div class="bar-container trial-bar">
+                                    <div class="bar-fill trial-hp-bar" id="trial-enemy-hp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="trial-enemy-hp-text">45/45</span>
+                                </div>
+                            </div>
+                            <div class="trial-stat-row">
+                                <span>Enemy Attack</span>
+                                <span id="trial-enemy-attack">8</span>
+                            </div>
+                        </div>
+                        <div class="trial-controls">
+                            <button id="start-trial-btn" class="btn btn-primary">START TRIAL</button>
+                            <button id="attack-trial-btn" class="btn btn-secondary" disabled>ATTACK</button>
+                        </div>
+                        <div class="trial-log" id="trial-log"></div>
+                    </div>
+                </aside>
+
+            </div>
+
+            <!-- BOTTOM UTILITIES & CONTROLS -->
+            <footer class="app-footer">
+                <div class="sound-controls">
+                    <button id="toggle-music" class="btn-utility">🎵 Music: ON</button>
+                    <button id="toggle-sfx" class="btn-utility">🔊 SFX: ON</button>
+                </div>
+                <div class="daily-quests" id="quest-board">
+                    <span>DAILY QUEST:</span>
+                    <strong id="quest-description">Chat with your friend (0/5)</strong>
+                    <span class="quest-reward">(Reward: +100 GP)</span>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary">LOG OUT</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ================= HELP / HOW TO MODAL ================= -->
+    <div id="help-modal" class="modal hidden">
+        <div class="modal-content pixel-border">
+            <h2>📜 HOW TO PLAY</h2>
+            <div class="modal-body">
+                <p>Welcome, Adventurer! This is a chat app disguised as a JRPG. Here's how you play in co-op:</p>
+                <ul>
+                    <li><strong>Chatting</strong>: Simply type messages and press Enter. Each character you send rewards you with <strong>XP</strong> and <strong>Gold</strong>!</li>
+                    <li><strong>Leveling Up</strong>: Once your XP bar fills, you LEVEL UP, increasing your maximum stats!</li>
+                    <li><strong>Spellcasting</strong>: Earn Gold and buy spell scrolls from the Tavern Merchant on the right. Spells appear in your Pocket (inventory) on the left. Click on them to use them!</li>
+                    <li><strong>Multiplayer</strong>: Open this page in a second browser window or tab. Log in as your friend's email, set Player 1 as their email, and start chatting. The screens will instantly sync!</li>
+                </ul>
+            </div>
+            <button id="close-help-btn" class="btn btn-primary">UNDERSTOOD</button>
+        </div>
+    </div>
+
+    <!-- ================= CONFIGURATION MODAL (FIREBASE SETUP) ================= -->
+    <div id="config-modal" class="modal hidden">
+        <div class="modal-content pixel-border">
+            <h2>⚙️ FIREBASE SETUP</h2>
+            <div class="modal-body">
+                <p>By default, this app works locally between tabs in your browser. To chat with a friend across the internet, toggle Online Co-op and paste your Firebase Web App configuration below:</p>
+                
+                <div class="toggle-group">
+                    <label for="online-mode-toggle">Enable Online Co-op (Firebase):</label>
+                    <input type="checkbox" id="online-mode-toggle">
+                </div>
+
+                <div id="firebase-config-fields" class="hidden">
+                    <div class="input-group">
+                        <label for="fb-config-text">Firebase Config JSON Object:</label>
+                        <textarea id="fb-config-text" rows="8" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+                    </div>
+                    <p class="warning-text">⚠️ Make sure Firestore Database is enabled in your console and Firestore rules allow open reads/writes.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-config-btn" class="btn btn-primary">SAVE CONFIG</button>
+                <button id="close-config-btn" class="btn btn-secondary">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

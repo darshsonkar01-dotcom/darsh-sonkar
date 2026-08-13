@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelChat RPG - Talk to Your Friends in Co-Op!</title>
+    <meta name="description" content="An immersive retro RPG-themed chat application. Log in with your email, select your class, and chat with your friends in real-time!">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Main Retro Arcade/Console Wrapper -->
+    <div id="arcade-container">
+        <!-- CRT Screen Scanline Overlay for retro vibe -->
+        <div class="crt-overlay"></div>
+        <div class="crt-screen-flicker"></div>
+        
+        <!-- ================= LOGIN / SCREEN SELECTOR ================= -->
+        <div id="login-screen" class="overlay-panel">
+            <div class="glass-panel pixel-border text-center">
+                <h1 class="game-logo text-glow-purple">PIXEL<span class="highlight">CHAT</span> RPG</h1>
+                <p class="game-tagline">CO-OP MESSENGER ADVENTURE</p>
+
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="user-email">YOUR EMAIL (PLAYER 1)</label>
+                        <input type="email" id="user-email" required placeholder="hero@example.com" autocomplete="off">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="friend-email">FRIEND'S EMAIL (PLAYER 2)</label>
+                        <input type="email" id="friend-email" required placeholder="companion@example.com" autocomplete="off">
+                    </div>
+
+                    <div class="class-selection-container">
+                        <h3>CHOOSE YOUR CLASS</h3>
+                        <div class="class-grid">
+                            <label class="class-card selected" data-class="Warrior">
+                                <input type="radio" name="player-class" value="Warrior" checked>
+                                <span class="class-icon">🛡️</span>
+                                <span class="class-name">WARRIOR</span>
+                                <span class="class-desc">High Health. Spell Shield ability.</span>
+                            </label>
+                            <label class="class-card" data-class="Mage">
+                                <input type="radio" name="player-class" value="Mage">
+                                <span class="class-icon">✨</span>
+                                <span class="class-name">MAGE</span>
+                                <span class="class-desc">High Mana. Casts elemental spells.</span>
+                            </label>
+                            <label class="class-card" data-class="Rogue">
+                                <input type="radio" name="player-class" value="Rogue">
+                                <span class="class-icon">🗡️</span>
+                                <span class="class-name">ROGUE</span>
+                                <span class="class-desc">Fast Leveling. Critical hit rate.</span>
+                            </label>
+                            <label class="class-card" data-class="Cleric">
+                                <input type="radio" name="player-class" value="Cleric">
+                                <span class="class-icon">🧪</span>
+                                <span class="class-name">CLERIC</span>
+                                <span class="class-desc">Gold Bonus. Healing items are stronger.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="color-selection">
+                        <h3>CHOOSE ARMOR COLOR</h3>
+                        <div class="color-options">
+                            <span class="color-swatch selected" data-color="#e03131" style="background-color: #e03131;"></span>
+                            <span class="color-swatch" data-color="#1971c2" style="background-color: #1971c2;"></span>
+                            <span class="color-swatch" data-color="#0ca678" style="background-color: #0ca678;"></span>
+                            <span class="color-swatch" data-color="#f59f00" style="background-color: #f59f00;"></span>
+                            <span class="color-swatch" data-color="#9c36b5" style="background-color: #9c36b5;"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="enter-btn" class="btn btn-primary btn-large">ENTER TAVERN</button>
+                </form>
+                
+                <p class="login-instruction-hint">💡 Run this app in two tabs side-by-side to chat with yourself as a companion!</p>
+            </div>
+        </div>
+
+        <!-- ================= MAIN APP / GAME INTERFACE ================= -->
+        <div id="game-app" class="hidden">
+            <!-- HEADER PANEL -->
+            <header class="app-header">
+                <div class="logo-area">
+                    <span class="logo-emoji">⚔️</span>
+                    <span class="logo-text">PIXELCHAT</span>
+                </div>
+                <div class="connection-status connected" id="connection-indicator">
+                    <span class="status-dot"></span>
+                    <span id="connection-text">WAITING FOR COMPANION...</span>
+                </div>
+                <div class="header-actions">
+                    <button id="help-btn" class="btn-icon" title="How to Play">❔</button>
+                    <button id="config-btn" class="btn-icon" title="Firebase Settings">⚙️</button>
+                </div>
+            </header>
+
+            <!-- MAIN GRID LAYOUT -->
+            <div class="game-grid">
+                
+                <!-- LEFT COLUMN: STATS AND INVENTORY -->
+                <aside class="sidebar-left">
+                    <!-- PLAYER 1 (SELF) CARD -->
+                    <div class="card self-card pixel-border">
+                        <div class="card-header self-header">
+                            <div class="header-avatar" id="my-header-avatar">🤖</div>
+                            <div>
+                                <h2 id="my-name">PLAYER 1</h2>
+                                <span class="badge" id="my-class-badge">WARRIOR</span>
+                            </div>
+                        </div>
+                        <div class="stats-panel">
+                            <!-- HP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">HP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill hp-bar" id="my-hp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="my-hp-text">100/100</span>
+                                </div>
+                            </div>
+                            <!-- MP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">MP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill mp-bar" id="my-mp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="my-mp-text">50/50</span>
+                                </div>
+                            </div>
+                            <!-- XP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">LVL <strong id="my-level">1</strong></span>
+                                <div class="bar-container">
+                                    <div class="bar-fill xp-bar" id="my-xp-fill" style="width: 0%;"></div>
+                                    <span class="bar-text" id="my-xp-text">0%</span>
+                                </div>
+                            </div>
+                            <div class="gold-indicator">
+                                <span class="gold-icon">🪙</span>
+                                <span id="my-gold">0 GP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INVENTORY PANEL -->
+                    <div class="card inventory-card pixel-border">
+                        <h3>YOUR POCKETS</h3>
+                        <div class="inventory-grid" id="inventory-list">
+                            <!-- Populated dynamically:
+                            <button class="inventory-item">
+                                <span class="item-emoji">🔥</span>
+                                <span class="item-count">x2</span>
+                            </button>
+                            -->
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- MIDDLE COLUMN: RPG SCREEN & CHAT BOX -->
+                <main class="viewport-area">
+                    <!-- TOP SCREEN: THE RPG SCREEN -->
+                    <div class="rpg-screen-container pixel-border">
+                        <!-- Canvas for RPG World (Tavern / Glade) -->
+                        <canvas id="rpg-canvas" width="600" height="280"></canvas>
+                        
+                        <!-- Floating Damage Numbers / Level Up alerts will render here -->
+                        <div id="canvas-overlay-container"></div>
+                    </div>
+
+                    <!-- BOTTOM SCREEN: THE DIALOGUE / CHAT BOX -->
+                    <div class="chat-system-container pixel-border">
+                        <div id="chat-messages" class="chat-logs">
+                            <!-- System and Chat Messages render here in JRPG styling -->
+                            <div class="system-message">** Welcome to PixelChat Tavern! Waiting for Player 2 to join... **</div>
+                        </div>
+                        
+                        <!-- Chat Input Box -->
+                        <div class="chat-input-row">
+                            <div class="prompt-arrow">▶</div>
+                            <input type="text" id="chat-input" placeholder="Type a message to talk (and earn XP!)..." autocomplete="off" maxlength="250">
+                            <button id="send-chat-btn" class="btn btn-primary">SEND</button>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- RIGHT COLUMN: COMPANION & QUEST BOARD -->
+                <aside class="sidebar-right">
+                    <!-- PLAYER 2 (FRIEND) CARD -->
+                    <div class="card friend-card pixel-border" id="friend-card">
+                        <div class="card-header friend-header">
+                            <div class="header-avatar" id="friend-header-avatar">❓</div>
+                            <div>
+                                <h2 id="friend-name">WAITING...</h2>
+                                <span class="badge" id="friend-class-badge">OFFLINE</span>
+                            </div>
+                        </div>
+                        <div class="stats-panel" id="friend-stats-panel" style="opacity: 0.5;">
+                            <!-- HP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">HP</span>
+                                <div class="bar-container">
+                                    <div class="bar-fill hp-bar" id="friend-hp-fill" style="width: 100%;"></div>
+                                    <span class="bar-text" id="friend-hp-text">100/100</span>
+                                </div>
+                            </div>
+                            <!-- MP Bar -->
+                            <div class="stat-row">
+                                <span class="stat-label">MP</span>
+                                <div class="bar-container">
+The file is large; it was copied entirely into new file. (truncated by tool)
